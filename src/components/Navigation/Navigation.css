@@ -1,0 +1,46 @@
+.top-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: auto 0;
+}
+
+.profile-menu {
+    top: 33px !important;
+}
+
+.active{
+    color: #0a4519 !important;
+    font-weight: bold !important;
+    background-color: #f8d249ca !important;
+}
+
+.active:hover{
+    color: #0a4519 !important;
+    font-weight: bold !important;
+    background-color: #f8d249b4 !important;
+}
+
+.nav-link {
+    font-size: 12px !important;
+    font-family: sans-serif !important;
+    border-radius: 4px !important;
+}
+
+.nav-link:focus {
+    outline: 0;
+}
+
+.profile-icon:focus {
+    outline: 0;
+}
+
+.profile-icon {
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+}
+
+.profile-icon:hover {
+    border-radius: 4px;
+}

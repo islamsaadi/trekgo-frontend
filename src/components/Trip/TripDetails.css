@@ -1,0 +1,29 @@
+.tripDetails_container {
+  padding: 0 !important;
+}
+
+.tripDetails_paper {
+  padding: 24px;
+  min-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tripDetails_leftSide {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: calc(38% - 12px);
+}
+
+.tripDetails_rightSide {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: calc(62% - 12px);
+}
+
+.icon {
+  margin: auto 0;
+}

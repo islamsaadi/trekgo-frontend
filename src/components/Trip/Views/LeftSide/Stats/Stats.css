@@ -1,0 +1,6 @@
+.statsItemsHeader {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 5px;
+}
