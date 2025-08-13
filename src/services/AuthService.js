@@ -14,6 +14,7 @@ class AuthService {
 
       return response.data;
     } catch (error) {
+      console.log('AuthService: Login error', error);
       throw this.handleError(error);
     }
   }
@@ -72,6 +73,7 @@ class AuthService {
 
 
   handleError(error) {
+    console.error('AuthService error:', error);
     if (error.response) {
       const { status, data } = error.response;
 

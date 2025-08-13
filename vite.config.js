@@ -24,7 +24,7 @@ export default defineConfig({
     global: 'globalThis'
   },
   optimizeDeps: {
-    include: ['leaflet', 'groq-sdk'],
+    include: ['leaflet'],
     esbuildOptions: {
       loader: {
         '.js': 'jsx'

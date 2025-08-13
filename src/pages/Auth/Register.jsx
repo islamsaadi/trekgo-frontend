@@ -11,7 +11,7 @@ import {
   Link
 } from '@mui/material';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 
 const Register = () => {
   const navigate = useNavigate();

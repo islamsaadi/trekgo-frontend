@@ -4,7 +4,7 @@ import Cookies from 'js-cookie';
 class ApiClient {
   constructor() {
     this.client = axios.create({
-      baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+      baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5005/api',
       timeout: 60000,
       withCredentials: true,
       headers: {
@@ -66,8 +66,12 @@ class ApiClient {
       async (error) => {
         const originalRequest = error.config;
 
-        // Handle 401 errors (token expired)
-        if (error.response?.status === 401 && !originalRequest._retry) {
+        // Don't try to refresh tokens for login/register requests
+        const isAuthRequest = originalRequest.url?.includes('/auth/login') || 
+                             originalRequest.url?.includes('/auth/register');
+
+        // Handle 401 errors (token expired) - but not for auth requests
+        if (error.response?.status === 401 && !originalRequest._retry && !isAuthRequest) {
           originalRequest._retry = true;
 
           try {
@@ -79,8 +83,8 @@ class ApiClient {
           }
         }
 
-        // Handle 403 errors (CSRF token invalid)
-        if (error.response?.status === 403 && error.response.data?.code === 'INVALID_CSRF') {
+        // Handle 403 errors (CSRF token invalid) - but not for auth requests
+        if (error.response?.status === 403 && error.response.data?.code === 'INVALID_CSRF' && !isAuthRequest) {
           try {
             await this.refreshCSRFToken();
             return this.client(originalRequest);
@@ -129,7 +133,9 @@ class ApiClient {
   handleAuthFailure() {
     Cookies.remove('token');
     localStorage.removeItem('user');
-    window.location.href = '/login';
+    // Don't automatically redirect - let the components handle it
+    // This prevents immediate page refresh during login attempts
+    console.log('Auth failure handled - tokens cleared');
   }
 
   sanitizeRequestData(data) {

@@ -17,7 +17,7 @@ import {
   Menu as MenuIcon
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import logoGif from '../../assets/trip-logo.gif';
 import './Navigation.css';
 import { useTrip } from '../../contexts/TripContext';

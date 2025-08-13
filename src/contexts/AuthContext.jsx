@@ -1,56 +1,15 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import Cookies from 'js-cookie';
+import React, { createContext, useState, useEffect } from 'react';
 import { authService } from '../services/AuthService';
+import { AuthManager } from '../helpers/AuthManager';
 
+// Create context in a separate const to avoid Fast Refresh issues
 const AuthContext = createContext();
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
-
-export class AuthManager {
-  constructor() {
-    this.token = null;
-    this.user = null;
-  }
-
-  setAuth(token, user) {
-    this.token = token;
-    this.user = user;
-    Cookies.set('token', token, { expires: 7, secure: true, sameSite: 'strict' });
-    localStorage.setItem('user', JSON.stringify(user));
-  }
-
-  clearAuth() {
-    this.token = null;
-    this.user = null;
-    Cookies.remove('token');
-    localStorage.removeItem('user');
-  }
-
-  getToken() {
-    return this.token || Cookies.get('token');
-  }
-
-  getUser() {
-    if (this.user) return this.user;
-    const savedUser = localStorage.getItem('user');
-    return savedUser ? JSON.parse(savedUser) : null;
-  }
-
-  isAuthenticated() {
-    return !!this.getToken();
-  }
-}
-
-export const AuthProvider = ({ children }) => {
+const AuthProvider = ({ children }) => {
   const [authManager] = useState(() => new AuthManager());
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     const initializeAuth = async () => {
@@ -59,17 +18,32 @@ export const AuthProvider = ({ children }) => {
         const savedUser = authManager.getUser();
 
         if (token && savedUser) {
-          const isValid = await authService.validateToken();
-          if (isValid) {
-            setUser(savedUser);
-            authManager.setAuth(token, savedUser);
-          } else {
+          try {
+            const isValid = await authService.validateToken();
+            if (isValid) {
+              setUser(savedUser);
+              setIsAuthenticated(true);
+              authManager.setAuth(token, savedUser);
+            } else {
+              authManager.clearAuth();
+              setUser(null);
+              setIsAuthenticated(false);
+            }
+          } catch (validationError) {
+            console.log('Token validation failed, clearing auth:', validationError);
             authManager.clearAuth();
+            setUser(null);
+            setIsAuthenticated(false);
           }
+        } else {
+          setUser(null);
+          setIsAuthenticated(false);
         }
       } catch (error) {
         console.error('Auth initialization error:', error);
         authManager.clearAuth();
+        setUser(null);
+        setIsAuthenticated(false);
       } finally {
         setLoading(false);
       }
@@ -81,13 +55,36 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       const response = await authService.login(email, password);
-      const { accessToken: accessToken, user: userData } = response.data;
+      
+      const { accessToken, user: userData } = response.data;
 
-      authManager.setAuth(accessToken, userData);
-      setUser(userData);
-
-      return { success: true };
+      if (accessToken && userData) {
+        authManager.setAuth(accessToken, userData);
+        setUser(userData);
+        setIsAuthenticated(true);
+        return { success: true };
+      } else {
+        setIsAuthenticated(false);
+        return {
+          success: false,
+          error: 'Invalid response from server'
+        };
+      }
     } catch (error) {
+      console.error('Login error in context:', error);
+      console.error('Error details:', {
+        message: error.message,
+        response: error.response,
+        status: error.response?.status,
+        data: error.response?.data
+      });
+      
+      setUser(null);
+      setIsAuthenticated(false);
+      
+      // Add a small delay to ensure error message can be displayed
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       return {
         success: false,
         error: error.message || 'Login failed'
@@ -102,9 +99,11 @@ export const AuthProvider = ({ children }) => {
 
       authManager.setAuth(accessToken, newUser);
       setUser(newUser);
+      setIsAuthenticated(true);
 
       return { success: true };
     } catch (error) {
+      setIsAuthenticated(false);
       return {
         success: false,
         error: error.message || 'Registration failed'
@@ -115,6 +114,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     authManager.clearAuth();
     setUser(null);
+    setIsAuthenticated(false);
   };
 
   const updateUser = (updatedUser) => {
@@ -129,7 +129,7 @@ export const AuthProvider = ({ children }) => {
     register,
     logout,
     updateUser,
-    isAuthenticated: authManager.isAuthenticated(),
+    isAuthenticated,
     loading,
     authManager
   };
@@ -140,3 +140,6 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
+
+// Export at the bottom to avoid Fast Refresh issues
+export { AuthContext, AuthProvider };

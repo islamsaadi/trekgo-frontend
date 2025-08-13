@@ -11,7 +11,7 @@ import {
   Link
 } from '@mui/material';
 import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -68,6 +68,8 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    e.stopPropagation();
+    
     
     if (!validateForm()) {
       return;
@@ -85,6 +87,7 @@ const Login = () => {
         setSubmitError(result.error || 'Login failed. Please try again.');
       }
     } catch (error) {
+      console.error('Login error in component:', error);
       setSubmitError('An unexpected error occurred. Please try again.');
     } finally {
       setLoading(false);
